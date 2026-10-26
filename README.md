@@ -1,6 +1,6 @@
 # Poor Man Studio
 
-Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv` goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload a reference image, send a one-sentence prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video) and place them onto Canva designs. All automation lives in `.claude/skills/` and triggers from plain-language asks.
+Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv` goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload a reference image, send a one-sentence prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video), restyle them, storyboard a script, or turn an image into a 3D model on Tripo. All automation lives in `.claude/skills/` and triggers from plain-language asks.
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ Follow-on asks, same session or later:
 | Path | What |
 |---|---|
 | `data.csv` | Input rows |
-| `.claude/skills/` | The automation skills (gpt-image-web-ui, magnific-bulk-upload, magnific-image-to-video) |
+| `.claude/skills/` | The automation skills (image gen, character consistency, storyboard, Magnific image/video, Tripo 3D) |
 | `output/` | Generated PNGs / video clips |
 | `mcp-screenshots/` | Debug screenshots |
 | `CLAUDE.md` | Project rules Claude follows (prompt template, aspect ratio, Chrome safety) |
