@@ -1,6 +1,6 @@
 ---
 name: gpt-image-web-ui
-description: Drive the ChatGPT web UI via Playwright MCP to bulk-generate images from a CSV. For each row, download a Google Drive reference image or use a local file path, upload it to the ChatGPT composer, send a single-sentence prompt built from subject/style/mood/notes columns, wait for the generated image, then save the result to disk. Use this skill whenever the user wants to bulk-generate images from CSV/spreadsheet data through the ChatGPT website (not the OpenAI API), wants to automate "upload an image and ask ChatGPT to render a variation" workflows, mentions running rows of a CSV through ChatGPT, references the poor-man-studio project or its data.csv, or asks to process rows with reference_image_url columns — even if they don't explicitly name this skill.
+description: Drive the ChatGPT web UI via Playwright MCP to generate images from local reference images in the project's asset/ folder. For each requested image, upload the asset(s) to the ChatGPT composer, send a block-brief prompt built from the user's ask, wait for the generated image, then save it to output/. Use this skill whenever the user wants images made through the ChatGPT website (not the OpenAI API) — "make a version of asset/hero.png waving", "run every image in asset/props/ as flat vector", "upload this image and ask ChatGPT for a variation" — or references the poor-man-studio project, even if they don't explicitly name this skill.
 ---
 
 # gpt-image-web-ui
@@ -18,14 +18,14 @@ description: Drive the ChatGPT web UI via Playwright MCP to bulk-generate images
 > - Then check the result against the turnaround (Jev `--profile` sheet check, or a full-size crop
 >   beside the sheet) before calling it consistent.
 
-Bulk image generation through the ChatGPT web UI, driven from a CSV (or a scene list). Upload reference → send single-sentence prompt → poll for completion → save the resulting PNG to disk. This file documents only the flow that has been verified working in this project. Older trial paths are gone — don't reintroduce them.
+Bulk image generation through the ChatGPT web UI, driven from local assets in `asset/` (or a scene list). Upload reference → send block-brief prompt → poll for completion → save the resulting PNG to disk. This file documents only the flow that has been verified working in this project. Older trial paths are gone — don't reintroduce them.
 
 ## When this fits
 
 Use when:
-- The user has a CSV with `subject, style, mood, notes, reference_image_url` columns and wants ChatGPT to produce one image per row.
+- The user points at images in `asset/` (a file, several, or a folder) and wants ChatGPT to produce an image from each.
 - The user wants the ChatGPT **web UI** specifically (Plus account, not the OpenAI API).
-- A reference image is part of the request (Drive link or local file inside the project dir).
+- A reference image is part of the request (a local file inside the project dir, normally under `asset/`).
 
 Don't use when:
 - Direct OpenAI Images API would do — that's faster and cheaper for bulk.
@@ -42,8 +42,7 @@ Don't use when:
    `source config.env` before every step below. Never hardcode a profile or email in a skill,
    script or reply; read it from `config.env`.
 1. **Playwright MCP** attaches to Chrome via CDP at `localhost:9222`.
-2. **Google Drive MCP** is connected (only if the reference is a Drive link).
-3. **A logged-in ChatGPT session** in the clean CDP Chrome — see below.
+2. **A logged-in ChatGPT session** in the clean CDP Chrome — see below.
 
 ### NEVER clone the user's main Chrome profile
 
@@ -104,26 +103,24 @@ curl -s http://127.0.0.1:9222/json/version | grep Browser
 
 Then `browser_navigate` to `https://chatgpt.com/` and snapshot — the user's name should appear in the sidebar. If "Log in" still shows, the one-time sign-in isn't done yet.
 
-## Per-row pipeline (the only flow that works)
+## Per-image pipeline (the only flow that works)
 
-Read CSV → fetch Drive → new chat → upload → prompt → send → poll → download → repeat.
+Read the ask → find the assets → new chat → upload → prompt → send → poll → download → repeat.
 
-### 1. Re-read the CSV every run
+### 1. Read the ask
 
-Always re-read `data.csv` with the Read tool at the start of every run, even reruns of the same row. The CSV may have been edited between turns; cached values silently produce wrong outputs.
+The user's message is the brief: what to make (subject, action, style, mood, notes) and from which
+asset. Anything they don't say falls back to the project defaults (9:16, white daylight). Ask only
+when the subject itself is missing.
 
-### 2. Re-download the Drive reference (overwrite the cache)
+### 2. Find the assets on disk
 
-Parse the row's `reference_image_url`, extract the file ID, then:
+`ls` the files or folder the user named under `asset/` (any image type: png/jpg/webp). A folder means
+one image per file, in name order. List them fresh every run — files change between turns.
 
-1. `mcp__claude_ai_Google_Drive__get_file_metadata` — learn MIME / extension.
-2. `mcp__claude_ai_Google_Drive__download_file_content` — base64 is too large to inline, so it lands in a tool-result `.txt`. Decode straight to disk:
-
-```bash
-jq -r '.content' <tool-result-file> | base64 -D -o <project-dir>/.gpt-ui-gen-ref-<id>.<ext>
-```
-
-The decoded file **must live inside the project directory**. Playwright MCP rejects uploads from outside its allowed roots (including `/tmp`). Overwrite per run.
+Uploads **must live inside the project directory**. Playwright MCP rejects files outside its
+allowed roots (including `/tmp`), so copy anything the user hands you from elsewhere into `asset/`
+first.
 
 ### 3. New chat
 
@@ -270,8 +267,8 @@ Rules that carry the accuracy gain:
   guide's phrasing: `Include ONLY this text (verbatim): "..."` and
   `no extra characters`. Spell unusual names letter-by-letter. Most rows here
   want no text at all — keep the `no text baked in` constraint.
-- `{style}` still goes in **verbatim** — no trailing "style" word, the CSV
-  field often already ends in one (`3d cartoon style`).
+- The user's style words go in **verbatim** — no trailing "style" word, they
+  often already end in one (`3d cartoon style`).
 - Aspect ratio lives on the Composition line, not in a trailing note. This
   project defaults to **9:16 vertical** (`feedback_gpt_image_aspect_ratio`).
   In the API, edges must be multiples of 16 and the long:short ratio ≤ 3:1 —
@@ -521,7 +518,7 @@ explanation:
 - Why this is here: on 2026-10-02 the path was buried under an intro sentence and the user had to
   ask "why you dont send me the png path?". The rule was only in CLAUDE.md, not in this skill.
 
-### 9. Next row
+### 9. Next image
 
 `browser_navigate` back to `https://chatgpt.com/` and start at step 4.
 
@@ -630,8 +627,8 @@ Every send must end with its file on disk before you move on.
 
 ## Conventions
 
-- Reference images (input): `<project>/.gpt-ui-gen-ref-<id>.<ext>` — leading dot, overwritten per run.
-- Generated images (output): `<project>/output/row-<id>.png` (or `<project>/output/<scene>.png` for non-CSV runs).
+- Reference images (input): `<project>/asset/…` — the user's own files, never modified.
+- Generated images (output): `<project>/output/<asset-name>.png` (`-v2`, `-v3` for retakes; `<scene>.png` for scene lists).
 - Intermediate JSON from `browser_evaluate filename:` lands in the **project root**, NOT `.playwright-mcp/`.
 - Chrome user-data-dir: `$CDP_USER_DATA_DIR` from `config.env` (fresh empty profile, never a clone).
 - CDP endpoint: `http://127.0.0.1:9222`.

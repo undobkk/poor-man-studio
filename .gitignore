@@ -1,9 +1,6 @@
 # Playwright MCP session artifacts (page snapshots, console logs, eval results)
 .playwright-mcp/
 
-# Drive reference images — re-downloaded fresh on every run
-.gpt-ui-gen-ref-*.png
-
 # Generated images — regeneratable via the workflow
 output/
 

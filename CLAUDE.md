@@ -1,6 +1,6 @@
 # Poor Man Studio
 
-CSV-driven image generation through the ChatGPT web UI. The full per-row flow
+Image generation through the ChatGPT web UI from local reference images in `asset/`. The full per-image flow
 (upload → prompt → poll → download) lives in the **gpt-image-web-ui** skill —
 follow it; this file only holds project-specific overrides.
 
@@ -15,9 +15,8 @@ prefers one review question at a time, not batched questions or speculative rere
 
 ## Rules
 
-- **Re-read [data.csv](data.csv) from disk before EVERY run**, including reruns
-  of the same row. Re-derive the prompt and re-download the Drive reference
-  (overwrite `.gpt-ui-gen-ref-<id>.<ext>`) — never reuse cached values.
+- **`ls` the assets the user named before EVERY run**, including reruns —
+  files change between turns; never reuse a cached list or prompt.
 - **Prompt structure is the GPT Image 2.5 block brief**, not the old
   one-sentence template — see the "Prompt structure" section of the
   **gpt-image-web-ui** skill for the full form and the rules. Shape:
@@ -107,9 +106,8 @@ Dead ends — do NOT waste time on these (confirmed 2026-08-06, Chrome 151):
 
 ## Paths
 
-- Data: [data.csv](data.csv) — `id, subject, style, mood, notes, reference_image_url`
-- Reference images in: `./.gpt-ui-gen-ref-<id>.<ext>` (overwritten per run)
-- Generated images out: `./output/row-<id>.png`
+- Reference images in: `./asset/` (gitignored — your own files)
+- Generated images out: `./output/<asset-name>.png`
 - **All generative-AI output goes in `output/`** — images, video, audio, any
   model-produced file, from any skill or pipeline. Never the project root.
 - Debug screenshots: `./mcp-screenshots/<topic>-<state>.png` — never the project root

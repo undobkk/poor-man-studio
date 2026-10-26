@@ -1,6 +1,6 @@
 # Poor Man Studio
 
-Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv` goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload a reference image, send a one-sentence prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video), restyle them, storyboard a script, or turn an image into a 3D model on Tripo. All automation lives in `.claude/skills/` and triggers from plain-language asks.
+Cheap bulk media generation driven by Claude Code skills. Drop reference images in `asset/`, tell Claude what to make, and it goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload the reference, send the prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video), restyle them, storyboard a script, or turn an image into a 3D model on Tripo. All automation lives in `.claude/skills/` and triggers from plain-language asks.
 
 ## Prerequisites
 
@@ -9,7 +9,7 @@ Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv`
 - Google Chrome
 - `jq` (`brew install jq`)
 - A ChatGPT Plus account
-- Optional: a Magnific account (image-to-video), the claude.ai **Google Drive** connector (only if `reference_image_url` points to Drive — local file paths need nothing)
+- Optional: a Magnific account (image-to-video)
 
 ## Install
 
@@ -33,15 +33,15 @@ Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv`
    curl -s http://127.0.0.1:9222/json/version | grep Browser
    ```
 
-5. (Drive references only) Connect the Google Drive connector at [claude.ai/settings/connectors](https://claude.ai/settings/connectors) — connectors are per-account and can't be checked into the repo.
 
 ## Usage
 
-Fill `data.csv` (columns: `id, subject, style, mood, notes, reference_image_url` — Drive link or a local path inside this project), then ask Claude:
+Put your reference images in `asset/` (gitignored), then ask Claude:
 
-> run rows 1–3 of data.csv
+> make asset/my-character.png waving hello in a sunny park, flat vector, cheerful
+> run every image in asset/props/ as 3d cartoon on a white background
 
-The `gpt-image-web-ui` skill triggers automatically: reference upload → prompt → poll → `output/row-<id>.png`. Images default to 9:16 vertical.
+The `gpt-image-web-ui` skill triggers automatically: reference upload → prompt → poll → `output/<asset-name>.png`. Images default to 9:16 vertical.
 
 Follow-on asks, same session or later:
 
@@ -75,7 +75,7 @@ Voice-overs also work without a key through Magnific's Voiceover node (see `scri
 
 | Path | What |
 |---|---|
-| `data.csv` | Input rows |
+| `asset/` | Your reference images (gitignored) |
 | `.claude/skills/` | The automation skills (image gen, character consistency, storyboard, Magnific image/video, Tripo 3D, Premiere audio) |
 | `output/` | Generated PNGs / video clips |
 | `mcp-screenshots/` | Debug screenshots |
