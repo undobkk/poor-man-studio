@@ -1,0 +1,49 @@
+# Playwright MCP session artifacts (page snapshots, console logs, eval results)
+.playwright-mcp/
+
+# Drive reference images — re-downloaded fresh on every run
+.gpt-ui-gen-ref-*.png
+
+# Generated images — regeneratable via the workflow
+output/
+
+# Intermediate base64 JSON written by browser_evaluate before decode
+row-*-generated.json
+
+# macOS
+.DS_Store
+
+.env
+
+.claude/settings.local.json
+
+7-11character/
+
+mcp-screenshots/
+
+template/
+
+.jpg
+
+.png
+
+asset/
+
+ref/
+
+storyboard-B/
+
+canva-slides/
+
+turnaround-s10b-dad/
+
+turnaround-s10b-mom/
+
+turnaround-s10b-mother/
+
+videos/
+line-media/
+
+# local account config (see config.example.env)
+config.env
+__pycache__/
