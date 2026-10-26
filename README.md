@@ -47,13 +47,36 @@ Follow-on asks, same session or later:
 
 > animate these in my Magnific space https://magnific.com/app/spaces/…  ← `magnific-image-to-video`
 > put the folder on the canvas only, no animation  ← `magnific-bulk-upload`
+> swoosh sfx at 00:00:38:09 on A3 / regen the bgm more dramatic on A6  ← `premiere-audio`
+
+## Premiere Pro + ElevenLabs (optional)
+
+For the edit after video generation: `premiere-audio` generates SFX, BGM and voice lines with
+ElevenLabs and drops them into your Premiere sequence at the timecode and track you name.
+
+1. **ElevenLabs key** — save it outside the repo (never in `.env` or chat):
+   ```bash
+   mkdir -p ~/.config/elevenlabs && read -s "k?key: " && echo "$k" > ~/.config/elevenlabs/key && chmod 600 ~/.config/elevenlabs/key
+   ```
+   or export `ELEVENLABS_API_KEY`. Check: `python3 .claude/skills/premiere-audio/scripts/el.py voices`.
+2. **Premiere Pro MCP** ([hetpatel-11/Adobe_Premiere_Pro_MCP](https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP), Node 20+, Premiere 2020+):
+   ```bash
+   npm install -g adobe-premiere-pro-mcp
+   premiere-pro-mcp --install-cep     # installs the MCP Bridge panel
+   claude mcp add premiere -e PREMIERE_TEMP_DIR=/tmp/premiere-mcp-bridge -- premiere-pro-mcp
+   premiere-pro-mcp --doctor
+   ```
+   Restart Premiere → Window > Extensions > **MCP Bridge (CEP)** → set its Temp Directory to the same
+   `PREMIERE_TEMP_DIR` → start the bridge.
+
+Voice-overs also work without a key through Magnific's Voiceover node (see `script2vdo`, stage 5).
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `data.csv` | Input rows |
-| `.claude/skills/` | The automation skills (image gen, character consistency, storyboard, Magnific image/video, Tripo 3D) |
+| `.claude/skills/` | The automation skills (image gen, character consistency, storyboard, Magnific image/video, Tripo 3D, Premiere audio) |
 | `output/` | Generated PNGs / video clips |
 | `mcp-screenshots/` | Debug screenshots |
 | `CLAUDE.md` | Project rules Claude follows (prompt template, aspect ratio, Chrome safety) |
