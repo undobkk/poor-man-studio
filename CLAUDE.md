@@ -107,7 +107,6 @@ Dead ends — do NOT waste time on these (confirmed 2026-08-06, Chrome 151):
 
 ## Paths
 
-- LINE downloads (line-media-download skill): `./line-media/<chat>/<date>/`, gitignored
 - Data: [data.csv](data.csv) — `id, subject, style, mood, notes, reference_image_url`
 - Reference images in: `./.gpt-ui-gen-ref-<id>.<ext>` (overwritten per run)
 - Generated images out: `./output/row-<id>.png`

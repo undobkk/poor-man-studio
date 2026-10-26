@@ -42,7 +42,6 @@ turnaround-s10b-mom/
 turnaround-s10b-mother/
 
 videos/
-line-media/
 
 # local account config (see config.example.env)
 config.env
