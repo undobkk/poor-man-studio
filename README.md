@@ -1,4 +1,4 @@
-# gpt-ui-gen
+# Poor Man Studio
 
 Cheap bulk media generation driven by Claude Code skills. Each row of `data.csv` goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload a reference image, send a one-sentence prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video) and place them onto Canva designs. All automation lives in `.claude/skills/` and triggers from plain-language asks.
 
@@ -64,3 +64,7 @@ Follow-on asks, same session or later:
 - **chatgpt.com shows "Log in"** → the one-time sign-in in the CDP Chrome window wasn't completed.
 - **Upload rejected "outside allowed roots"** → the file must live inside this project directory (`/tmp` won't work).
 - **`Target page, context or browser has been closed`** on the first browser call after a break → stale Playwright session; retry the same call once.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

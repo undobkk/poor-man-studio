@@ -24,7 +24,7 @@ image-generation workflow; it does not supply a model or browser by itself.
   Only visible characters need attachments; an offscreen eyeline target does not need to
   be inserted into the shot. Do not add the entire cast just because the user says "all".
 - If no reference-based character is involved, return to the ordinary generation workflow.
-- Follow the user's chosen generation route. In gpt-ui-gen, use the installed
+- Follow the user's chosen generation route. In this project, use the installed
   **gpt-image-web-ui** skill unless the user or higher-priority instructions select another
   available route. Read that skill for upload/poll/download and browser rules. Never silently
   replace a browser/subscription workflow with paid API usage. Report the actual route and
@@ -126,7 +126,7 @@ Respect any user-provided iteration/budget limit. This limit is not permission t
 result consistent. More corrections require evidence of benefit and existing task authorization.
 
 Save versioned outputs and exact prompts; retain reference mappings and concise review evidence.
-Do not overwrite approved references with generated interpretations. In gpt-ui-gen, generated
+Do not overwrite approved references with generated interpretations. In this project, generated
 images and review logs go under output/ unless the user chooses another destination.
 
 When asked to update a storyboard, re-read its current HTML after generation, replace only the

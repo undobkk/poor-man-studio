@@ -1,4 +1,4 @@
-# gpt-ui-gen
+# Poor Man Studio
 
 CSV-driven image generation through the ChatGPT web UI. The full per-row flow
 (upload → prompt → poll → download) lives in the **gpt-image-web-ui** skill —
