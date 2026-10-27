@@ -38,7 +38,7 @@ Don't use when:
    user, one question at a time, for: the Chrome data dir to use for automation
    (`CDP_USER_DATA_DIR`, default `~/chrome-cdp-data`), the profile folder logged into ChatGPT
    (`CHATGPT_PROFILE`), an optional fallback ChatGPT profile, and — only if they'll use those
-   skills — the Magnific and Tripo profiles. Write the answers into `config.env`, then
+   skills — the Magnific profile. Write the answers into `config.env`, then
    `source config.env` before every step below. Never hardcode a profile or email in a skill,
    script or reply; read it from `config.env`.
 1. **Playwright MCP** attaches to Chrome via CDP at `localhost:9222`.

@@ -1,6 +1,6 @@
 # Poor Man Studio
 
-I didn't want to pay per-image API prices for storyboard frames and concept art when I already had a ChatGPT Plus subscription. So this repo drives the ChatGPT website instead: Claude Code opens a Chrome tab, uploads your reference image, writes the prompt, waits for the result and saves the PNG. The same approach covers the rest of a small production pipeline. That means turning images into video on Magnific, making 3D models on Tripo, and adding sound in Premiere.
+I didn't want to pay per-image API prices for storyboard frames and concept art when I already had a ChatGPT Plus subscription. So this repo drives the ChatGPT website instead: Claude Code opens a Chrome tab, uploads your reference image, writes the prompt, waits for the result and saves the PNG. The same approach covers the rest of a small production pipeline. That means turning images into video on Magnific and adding sound in Premiere.
 
 Everything is a set of Claude Code skills in `.claude/skills/`. You don't call them by name. You ask for what you want in plain English and the matching skill picks it up.
 
@@ -13,16 +13,14 @@ Everything is a set of Claude Code skills in `.claude/skills/`. You don't call t
 | `character-turnaround` | Makes the character sheets (front/side/back turnarounds) in the first place |
 | `storyboard-artist` | Turns a script into a numbered shot list and storyboard frames |
 | `panel-qc-loop` | Checks storyboard frames against the character sheets and fixes the ones that drift |
-| `script2vdo` | Takes a script end to end: frames, then video clips, then a rough cut |
 | `magnific-bulk-upload` | Puts a folder of images onto a Magnific Space canvas |
 | `magnific-image-to-image` | Restyles images in bulk on Magnific (GPT Image, Nano Banana, Flux, …) |
 | `magnific-image-to-video` | Animates images in bulk on Magnific (Kling, Veo, …) |
-| `tripo-image-to-3d` | Makes a GLB/FBX/OBJ from one image on Tripo Studio |
 | `premiere-audio` | Generates SFX, music and voice lines with ElevenLabs and drops them onto your Premiere timeline |
 
 ## Setup
 
-You'll need [Claude Code](https://claude.com/claude-code), Node 18+, Google Chrome, `jq` (`brew install jq`) and a ChatGPT Plus account. Magnific, Tripo, ElevenLabs and Premiere are only needed for the skills that use them.
+You'll need [Claude Code](https://claude.com/claude-code), Node 18+, Google Chrome, `jq` (`brew install jq`) and a ChatGPT Plus account. Magnific, ElevenLabs and Premiere are only needed for the skills that use them.
 
 ```bash
 git clone https://github.com/undobkk/poor-man-studio.git
@@ -41,7 +39,7 @@ bash .claude/skills/gpt-image-web-ui/scripts/launch_clean_chrome.sh
 curl -s http://127.0.0.1:9222/json/version | grep Browser   # should print a version
 ```
 
-This opens a fresh profile in `$CDP_USER_DATA_DIR` (default `~/chrome-cdp-data`) with remote debugging on. Sign into ChatGPT in that window, plus Magnific or Tripo if you'll use them. The login sticks, so you only do this once. The script never closes your other Chrome windows, and it's safe to run again.
+This opens a fresh profile in `$CDP_USER_DATA_DIR` (default `~/chrome-cdp-data`) with remote debugging on. Sign into ChatGPT in that window, plus Magnific if you'll use them. The login sticks, so you only do this once. The script never closes your other Chrome windows, and it's safe to run again.
 
 > **Don't point this at your everyday Chrome profile, and don't copy it.** I tried it once. Google saw the same session running in two browsers and signed me out of every Google account. Use a fresh profile and log in by hand.
 
@@ -60,7 +58,6 @@ Once you have images, keep going in the same session or a later one:
 
 ```
 animate these in my Magnific space https://magnific.com/app/spaces/…
-turn asset/robot.png into a 3D model
 swoosh sfx at 00:00:38:09 on A3
 regen the bgm more dramatic on A6
 ```
@@ -90,7 +87,7 @@ premiere-pro-mcp --doctor
 
 Restart Premiere and open Window > Extensions > MCP Bridge (CEP). Check that its Temp Directory matches `PREMIERE_TEMP_DIR`, then start the bridge. If every Premiere command times out, those two folders don't match.
 
-No ElevenLabs key? Magnific's Voiceover node can do voice-overs instead (see `script2vdo`).
+No ElevenLabs key? Magnific's Voiceover node can do voice-overs instead.
 
 ## Layout
 

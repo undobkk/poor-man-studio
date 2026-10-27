@@ -1,6 +1,6 @@
 ---
 name: storyboard-artist
-description: Turn a script (or a set of scenes you've already worked out) into a proper film/animation storyboard — a numbered shot list with shot size, angle, camera-movement arrows and duration, plus rendered panel images carrying those annotations. Use this whenever the user wants a "storyboard", "shot list", "boarding pass", wants panels numbered and annotated with camera moves, mentions the 180-degree line / continuity / screen direction, or has a script/scene outline they want developed into boards before it becomes a video — even if they only ask for the text shot list and no images yet, or already have scene images and just want them boarded properly. If the goal is straight to an animated draft cut, this skill's output feeds directly into script2vdo's animation stage — mention that handoff, don't duplicate it.
+description: Turn a script (or a set of scenes you've already worked out) into a proper film/animation storyboard — a numbered shot list with shot size, angle, camera-movement arrows and duration, plus rendered panel images carrying those annotations. Use this whenever the user wants a "storyboard", "shot list", "boarding pass", wants panels numbered and annotated with camera moves, mentions the 180-degree line / continuity / screen direction, or has a script/scene outline they want developed into boards before it becomes a video — even if they only ask for the text shot list and no images yet, or already have scene images and just want them boarded properly. If the goal is straight to an animated draft cut, this skill's output feeds directly into magnific-image-to-video — mention that handoff, don't duplicate it.
 ---
 
 # storyboard-artist
@@ -22,7 +22,7 @@ Script (or existing scenes) → disciplined shot list → annotated panel images
 This is the craft layer that a professional boarding pass adds on top of
 "generate some pretty frames": shot economy, composition, camera notation,
 continuity. It stops before animation — for turning boards into moving clips,
-hand off to `script2vdo` stage 3 (see Handoff below), don't reimplement it.
+hand off to `magnific-image-to-video` (see Handoff below), don't reimplement it.
 
 ## The flow
 
@@ -70,7 +70,7 @@ PDF. Every one of those exists because skipping it cost a batch.
 Two entry points, both land here:
 
 - **Raw script/scene outline**: read it and break it into shots yourself.
-- **Already-broken-down scenes** (e.g. from a prior script2vdo pass, or the
+- **Already-broken-down scenes** (e.g. the
   user's own outline): skip straight to filling in the notation columns below
   — the beats are already decided, your job is boarding discipline, not
   rewriting their scene breakdown.
@@ -437,12 +437,11 @@ boundary, leaving a coherent partial reel rather than a scatter of frames.
 ### Generating frames
 
 Don't reinvent the browser pipeline — follow `gpt-image-web-ui` (steps 3–8, including
-**4b: several references, one chooser per file**) and `script2vdo`'s Stage 2 for the
+**4b: several references, one chooser per file**) for the
 mechanics: browser attach/profile per this project's `CLAUDE.md`, and the
 scripted per-frame poll/download cycle.
 
-**One deliberate departure from script2vdo: do not use its style-anchor
-pattern.** Attaching one early frame to every panel of the film as a general
+**Don't use a style-anchor frame.** Attaching one early frame to every panel of the film as a general
 style anchor drags the old direction into every "fresh" frame and, once
 something has been rejected, keeps re-seeding the thing the user asked you to
 move away from. Carry the overall look in words instead, with the visual brief
@@ -719,7 +718,5 @@ work as fine while it was wrong. Open the render, open the frame, open the PDF.
 ## Handoff to animation
 
 If the user wants these boards turned into a moving draft cut, that's
-`script2vdo` stage 3 onward (Magnific + Kling, then ffmpeg assembly) — point
-it at `output/storyboard-<NN>.png` (or the raw frames, its choice) instead of
-having it regenerate frame 1 itself, since you've already done the boarding
-work. Don't run that pipeline as part of this skill; hand off and stop.
+`magnific-image-to-video` — point it at `output/storyboard-<NN>.png` (or the
+raw frames). Don't run that pipeline as part of this skill; hand off and stop.
