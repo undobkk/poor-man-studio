@@ -33,6 +33,7 @@ set -euo pipefail
 # Load account config (CDP_USER_DATA_DIR, *_PROFILE) — see config.example.env.
 CONFIG="${GPT_UI_GEN_CONFIG:-$PWD/config.env}"
 [[ -f "$CONFIG" ]] && source "$CONFIG"
+PORT="${CDP_PORT:-9222}"
 
 TARGET_URL="${1:-https://chatgpt.com/}"
 USER_DATA="${CDP_USER_DATA_DIR:-$HOME/chrome-cdp-data}"
@@ -54,9 +55,9 @@ fi
 # If a debug Chrome is already running on :9222, reuse it. Don't quit the
 # user's main Chrome — there's no need; the debug instance is a separate
 # process with its own user-data-dir.
-if curl -sf http://127.0.0.1:9222/json/version >/dev/null 2>&1; then
-  echo "CDP already live on :9222; reusing existing debug Chrome."
-  curl -s http://127.0.0.1:9222/json/version | grep -E '"Browser"|"Protocol-Version"'
+if curl -sf http://127.0.0.1:$PORT/json/version >/dev/null 2>&1; then
+  echo "CDP already live on :$PORT; reusing existing debug Chrome."
+  curl -s http://127.0.0.1:$PORT/json/version | grep -E '"Browser"|"Protocol-Version"'
   exit 0
 fi
 
@@ -71,20 +72,20 @@ else
   echo "Subsequent runs will skip this step."
 fi
 
-echo "Launching Chrome with CDP on :9222 (separate process from your main Chrome)..."
+echo "Launching Chrome with CDP on :$PORT (separate process from your main Chrome)..."
 open -na "Google Chrome" --args \
   --user-data-dir="$USER_DATA" \
   --profile-directory="$PROFILE" \
-  --remote-debugging-port=9222 \
+  --remote-debugging-port=$PORT \
   --no-first-run --no-default-browser-check \
   "$TARGET_URL"
 
 # Poll for CDP up to ~10s.
 for i in {1..10}; do
   sleep 1
-  if curl -sf http://127.0.0.1:9222/json/version >/dev/null 2>&1; then
+  if curl -sf http://127.0.0.1:$PORT/json/version >/dev/null 2>&1; then
     echo "CDP live:"
-    curl -s http://127.0.0.1:9222/json/version | grep -E '"Browser"|"Protocol-Version"'
+    curl -s http://127.0.0.1:$PORT/json/version | grep -E '"Browser"|"Protocol-Version"'
     if [[ ! -d "$USER_DATA/$PROFILE" ]]; then
       echo
       echo "NEXT: log into ChatGPT in the Chrome window that just opened,"
@@ -94,5 +95,5 @@ for i in {1..10}; do
   fi
 done
 
-echo "warning: CDP did not come up on :9222 within 10s" >&2
+echo "warning: CDP did not come up on :$PORT within 10s" >&2
 exit 1

@@ -9,7 +9,7 @@ import base64, json, os, socket, struct, sys, urllib.request
 
 
 def targets():
-    with urllib.request.urlopen("http://127.0.0.1:9222/json/list", timeout=5) as r:
+    with urllib.request.urlopen(f"http://127.0.0.1:{os.environ.get('CDP_PORT', '9222')}/json/list", timeout=5) as r:
         return json.load(r)
 
 
