@@ -1,6 +1,6 @@
 ---
 name: gpt-image-web-ui
-description: Drive the ChatGPT web UI via Playwright MCP to generate images from local reference images in the project's asset/ folder. For each requested image, upload the asset(s) to the ChatGPT composer, send a block-brief prompt built from the user's ask, wait for the generated image, then save it to output/. Use this skill whenever the user wants images made through the ChatGPT website (not the OpenAI API) — "make a version of asset/hero.png waving", "run every image in asset/props/ as flat vector", "upload this image and ask ChatGPT for a variation" — or references the poor-man-studio project, even if they don't explicitly name this skill. Images are made in the ChatGPT web UI only; the one fallback is Magnific (magnific-image-to-image), never an API or another service.
+description: Drive the ChatGPT web UI via Playwright MCP to generate images, text-to-image (T2I) or image-to-image (I2I) from reference images in the project's asset/ folder. If the ask is blank, ask T2I or I2I, then where the reference is (copied to asset/<project>/), then the context for the prompt. Send a block-brief prompt, wait for the generated image, save it to output/. Use this skill whenever the user wants images made through the ChatGPT website (not the OpenAI API) — "make an image", "make a version of this picture waving", "upload this image and ask ChatGPT for a variation", "t2i", "i2i" — or references the poor-man-studio project, even if they don't explicitly name this skill. Images are made in the ChatGPT web UI only; the one fallback is Magnific (magnific-image-to-image), never an API or another service.
 ---
 
 # gpt-image-web-ui
@@ -18,19 +18,15 @@ description: Drive the ChatGPT web UI via Playwright MCP to generate images from
 > - Then check the result against the turnaround (Jev `--profile` sheet check, or a full-size crop
 >   beside the sheet) before calling it consistent.
 
-Bulk image generation through the ChatGPT web UI, driven from local assets in `asset/` (or a scene list). Upload reference → send block-brief prompt → poll for completion → save the resulting PNG to disk. This file documents only the flow that has been verified working in this project. Older trial paths are gone — don't reintroduce them.
+Bulk image generation through the ChatGPT web UI, text-to-image or from reference images in `asset/` (or a scene list). Upload reference (I2I only) → send block-brief prompt → poll for completion → save the resulting PNG to disk. This file documents only the flow that has been verified working in this project. Older trial paths are gone — don't reintroduce them.
 
 ## When this fits
 
 Use when:
-- The user points at images in `asset/` (a file, several, or a folder) and wants ChatGPT to produce an image from each.
+- The user wants images from ChatGPT: from a text brief (T2I) or from reference images (I2I).
 - The user wants the ChatGPT **web UI** specifically (Plus account, not the OpenAI API).
-- A reference image is part of the request (a local file inside the project dir, normally under `asset/`).
 
-Don't use when:
-- There is no reference image (this pipeline assumes one attachment per request).
-
-## One-time setup — verify before the first row
+## One-time setup — verify before the first image
 
 0. **Account config — ask the user on first use.** If `config.env` is missing from the
    project root, copy [config.example.env](../../../config.example.env) to `config.env` and ask the
@@ -72,8 +68,8 @@ The user and other agents are working in the same Chrome. So:
   `select` any other tab.** Both run `bringToFront`, which pulls Chrome to the
   front and switches the user's tab (verified 2026-10-02). After the select,
   every `browser_*` call below drives your tab, with no re-select per action.
-- **One tab for the whole run — reuse it, never open a new one per row.** Each
-  ChatGPT tab is a heavy React app; a tab per row balloons RAM until the machine
+- **One tab for the whole run — reuse it, never open a new one per image.** Each
+  ChatGPT tab is a heavy React app; a tab per image balloons RAM until the machine
   crawls (user flagged this 2026-09-23). To start a fresh chat, `browser_navigate`
   the tab you already have to `https://chatgpt.com/`; to unwedge one, navigate it
   to the same `/c/<id>`. Both are refreshes of the existing tab, not new tabs.
@@ -104,22 +100,31 @@ Then `browser_navigate` to `https://chatgpt.com/` and snapshot — the user's na
 
 ## Per-image pipeline (the only flow that works)
 
-Read the ask → find the assets → new chat → upload → prompt → send → poll → download → repeat.
+Intake → place the reference → new chat → upload (I2I) → prompt → send → poll → download → repeat.
 
-### 1. Read the ask
+### 1. Intake: T2I or I2I
 
-The user's message is the brief: what to make (subject, action, style, mood, notes) and from which
-asset. Anything they don't say falls back to the project defaults (9:16, white daylight). Ask only
-when the subject itself is missing.
+If the ask already says what to make (and from which image, for I2I), skip the questions it
+answers. If the skill was called blank, or the ask leaves these open, ask **one question at a
+time**, in this order:
 
-### 2. Find the assets on disk
+1. **"1. T2I (text-to-image) or 2. I2I (image-to-image)?"**
+2. **I2I only: "Where is the reference image?"** Take a path, several paths or a folder.
+3. **"What's the context?"** Subject, what happens, style, mood, where it's used. This becomes
+   the block-brief prompt in step 5. Anything not given falls back to the project defaults
+   (9:16, white daylight). Ask only what's missing for the subject itself; don't quiz the user
+   on every block.
 
-`ls` the files or folder the user named under `asset/` (any image type: png/jpg/webp). A folder means
-one image per file, in name order. List them fresh every run — files change between turns.
+### 2. I2I: put the reference in `asset/<project-name>/`
 
-Uploads **must live inside the project directory**. Playwright MCP rejects files outside its
-allowed roots (including `/tmp`), so copy anything the user hands you from elsewhere into `asset/`
-first.
+Copy each reference to `asset/<project-name>/<original-filename>` (`mkdir -p` first; don't move
+or rename the user's original). `<project-name>` is the project the user named, else a short
+kebab-case name from the context; say which one you used. If the file is already under
+`asset/`, use it where it is.
+
+The reference **must live inside the project directory**. Playwright MCP rejects uploads from
+outside its allowed roots (including `/tmp`). `ls` the copies before uploading. T2I skips this
+step and step 4.
 
 ### 3. New chat
 
@@ -243,7 +248,7 @@ Constraints: no text or captions baked into the image, no watermarks, no logos, 
 ```
 
 Blocks are optional and reorderable — OpenAI's examples also use `Theme:`,
-`Concept:`, `Typography:`, `Character Consistency:`. Drop the ones a row
+`Concept:`, `Typography:`, `Character Consistency:`. Drop the ones an image
 doesn't need. The format is not magic; the density of concrete nouns is.
 
 Rules that carry the accuracy gain:
@@ -264,10 +269,10 @@ Rules that carry the accuracy gain:
   stylized work the opposite applies (`feedback_stylized_not_realistic`).
 - **Exact text goes in quotes**, position and typography spelled out, with the
   guide's phrasing: `Include ONLY this text (verbatim): "..."` and
-  `no extra characters`. Spell unusual names letter-by-letter. Most rows here
+  `no extra characters`. Spell unusual names letter-by-letter. Most images here
   want no text at all — keep the `no text baked in` constraint.
-- The user's style words go in **verbatim** — no trailing "style" word, they
-  often already end in one (`3d cartoon style`).
+- `{style}` still goes in **verbatim** — no trailing "style" word, the user's
+  wording often already ends in one (`3d cartoon style`).
 - Aspect ratio lives on the Composition line, not in a trailing note. This
   project defaults to **9:16 vertical** (`feedback_gpt_image_aspect_ratio`).
   In the API, edges must be multiples of 16 and the long:short ratio ≤ 3:1 —
@@ -502,7 +507,7 @@ bash .claude/skills/gpt-image-web-ui/scripts/decode-generated.sh \
 
 ### 8b. Hand the user the PNG path, every time
 
-After **every** image that lands on disk (a row, a retake, an edit, a follow-up), `ls` the file,
+After **every** image that lands on disk (a new image, a retake, an edit, a follow-up), `ls` the file,
 then make its bare absolute path the **first line of your reply**, on its own line, before any
 explanation:
 
@@ -519,7 +524,7 @@ explanation:
 
 ### 9. Next image
 
-`browser_navigate` back to `https://chatgpt.com/` and start at step 4.
+`browser_navigate` back to `https://chatgpt.com/` and start at step 4 (step 5 for T2I).
 
 ## Consistency across a series (multi-scene videos, character bibles)
 
@@ -638,8 +643,8 @@ Every send must end with its file on disk before you move on.
 
 ## Conventions
 
-- Reference images (input): `<project>/asset/…` — the user's own files, never modified.
-- Generated images (output): `<project>/output/<asset-name>.png` (`-v2`, `-v3` for retakes; `<scene>.png` for scene lists).
+- Reference images (input): `<project>/asset/<project-name>/<reference-file>`.
+- Generated images (output): `<project>/output/<project-name>/<name>.png`.
 - Intermediate JSON from `browser_evaluate filename:` lands in the **project root**, NOT `.playwright-mcp/`.
 - Chrome user-data-dir: `$CDP_USER_DATA_DIR` from `config.env` (fresh empty profile, never a clone).
 - CDP endpoint: `http://127.0.0.1:9222`.
