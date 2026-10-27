@@ -1,93 +1,114 @@
 # Poor Man Studio
 
-Cheap bulk media generation driven by Claude Code skills. Drop reference images in `asset/`, tell Claude what to make, and it goes through the ChatGPT **web UI** (a Plus subscription, not the paid API): upload the reference, send the prompt, save the generated PNG. Optional follow-ons: animate the results in a [Magnific](https://magnific.com) Space (Kling/Veo/etc. image-to-video), restyle them, storyboard a script, or turn an image into a 3D model on Tripo. All automation lives in `.claude/skills/` and triggers from plain-language asks.
+I didn't want to pay per-image API prices for storyboard frames and concept art when I already had a ChatGPT Plus subscription. So this repo drives the ChatGPT website instead: Claude Code opens a Chrome tab, uploads your reference image, writes the prompt, waits for the result and saves the PNG. The same approach covers the rest of a small production pipeline. That means turning images into video on Magnific, making 3D models on Tripo, and adding sound in Premiere.
 
-## Prerequisites
+Everything is a set of Claude Code skills in `.claude/skills/`. You don't call them by name. You ask for what you want in plain English and the matching skill picks it up.
 
-- [Claude Code](https://claude.com/claude-code) CLI
-- Node.js ≥ 18 (Playwright MCP runs via `npx`)
-- Google Chrome
-- `jq` (`brew install jq`)
-- A ChatGPT Plus account
-- Optional: a Magnific account (image-to-video)
+## What's in here
 
-## Install
+| Skill | What it does |
+|---|---|
+| `gpt-image-web-ui` | Generates images in the ChatGPT web UI from your reference images in `asset/` |
+| `character-consistency` | Keeps recurring characters on-model by attaching their character sheets to every request |
+| `character-turnaround` | Makes the character sheets (front/side/back turnarounds) in the first place |
+| `storyboard-artist` | Turns a script into a numbered shot list and storyboard frames |
+| `panel-qc-loop` | Checks storyboard frames against the character sheets and fixes the ones that drift |
+| `script2vdo` | Takes a script end to end: frames, then video clips, then a rough cut |
+| `magnific-bulk-upload` | Puts a folder of images onto a Magnific Space canvas |
+| `magnific-image-to-image` | Restyles images in bulk on Magnific (GPT Image, Nano Banana, Flux, …) |
+| `magnific-image-to-video` | Animates images in bulk on Magnific (Kling, Veo, …) |
+| `tripo-image-to-3d` | Makes a GLB/FBX/OBJ from one image on Tripo Studio |
+| `premiere-audio` | Generates SFX, music and voice lines with ElevenLabs and drops them onto your Premiere timeline |
 
-1. Clone the repo, `cd` into it, run `claude`. When prompted, approve the project's `.mcp.json` — that installs the Playwright MCP server (CDP attach on `localhost:9222`). No manual `claude mcp add` needed.
+## Setup
 
-2. Set your accounts: `cp config.example.env config.env` and fill in the Chrome profile names (or skip this — the agent asks for them on first run and writes `config.env` for you). `config.env` is gitignored.
+You'll need [Claude Code](https://claude.com/claude-code), Node 18+, Google Chrome, `jq` (`brew install jq`) and a ChatGPT Plus account. Magnific, Tripo, ElevenLabs and Premiere are only needed for the skills that use them.
 
-3. Launch the automation Chrome and log in once:
+```bash
+git clone https://github.com/undobkk/poor-man-studio.git
+cd poor-man-studio
+claude
+```
 
-   ```bash
-   bash .claude/skills/gpt-image-web-ui/scripts/launch_clean_chrome.sh
-   ```
+Approve the project's `.mcp.json` when Claude asks. That's the Playwright MCP server, which connects to Chrome on `localhost:9222`.
 
-   This opens a **fresh Chrome profile** at `$CDP_USER_DATA_DIR` (default `~/chrome-cdp-data`) with remote debugging on `:9222`. Sign into ChatGPT in that window (and Magnific, if you'll use image-to-video). The login persists — this is a one-time step. The script is idempotent; rerun it anytime.
+**Accounts.** Copy `config.example.env` to `config.env` and fill in which Chrome profiles hold which logins. You can also skip this step. On first run Claude will ask you for these values and write the file itself. `config.env` is gitignored.
 
-   > ⚠️ **Never point CDP Chrome at your main Chrome profile or clone it.** A cloned profile performs OAuth refresh against Google and rotates your tokens server-side, signing you out of every Google-tied account. See `CLAUDE.md`.
+**Chrome.** Start a separate Chrome just for automation and log in once:
 
-4. Verify Chrome is reachable:
+```bash
+bash .claude/skills/gpt-image-web-ui/scripts/launch_clean_chrome.sh
+curl -s http://127.0.0.1:9222/json/version | grep Browser   # should print a version
+```
 
-   ```bash
-   curl -s http://127.0.0.1:9222/json/version | grep Browser
-   ```
+This opens a fresh profile in `$CDP_USER_DATA_DIR` (default `~/chrome-cdp-data`) with remote debugging on. Sign into ChatGPT in that window, plus Magnific or Tripo if you'll use them. The login sticks, so you only do this once. The script never closes your other Chrome windows, and it's safe to run again.
 
+> **Don't point this at your everyday Chrome profile, and don't copy it.** I tried it once. Google saw the same session running in two browsers and signed me out of every Google account. Use a fresh profile and log in by hand.
 
-## Usage
+## Using it
 
-Put your reference images in `asset/` (gitignored), then ask Claude:
+Put your reference images in `asset/`. Your images there are never committed. Then just ask:
 
-> make asset/my-character.png waving hello in a sunny park, flat vector, cheerful
-> run every image in asset/props/ as 3d cartoon on a white background
+```
+make asset/my-character.png waving hello in a sunny park, flat vector, cheerful
+run every image in asset/props/ as 3d cartoon on a white background
+```
 
-The `gpt-image-web-ui` skill triggers automatically: reference upload → prompt → poll → `output/<asset-name>.png`. Images default to 9:16 vertical.
+Results land in `output/<asset-name>.png`. The default output is 9:16 portrait in neutral daylight. Say otherwise in your request if you want something else.
 
-Follow-on asks, same session or later:
+Once you have images, keep going in the same session or a later one:
 
-> animate these in my Magnific space https://magnific.com/app/spaces/…  ← `magnific-image-to-video`
-> put the folder on the canvas only, no animation  ← `magnific-bulk-upload`
-> swoosh sfx at 00:00:38:09 on A3 / regen the bgm more dramatic on A6  ← `premiere-audio`
+```
+animate these in my Magnific space https://magnific.com/app/spaces/…
+turn asset/robot.png into a 3D model
+swoosh sfx at 00:00:38:09 on A3
+regen the bgm more dramatic on A6
+```
 
-## Premiere Pro + ElevenLabs (optional)
+## Sound in Premiere (optional)
 
-For the edit after video generation: `premiere-audio` generates SFX, BGM and voice lines with
-ElevenLabs and drops them into your Premiere sequence at the timecode and track you name.
+`premiere-audio` covers the part after the video exists. Give it a timecode and an audio track and it generates a few takes with ElevenLabs. It picks the best one, trims it to fit and places it in your open sequence.
 
-1. **ElevenLabs key** — save it outside the repo (never in `.env` or chat):
-   ```bash
-   mkdir -p ~/.config/elevenlabs && read -s "k?key: " && echo "$k" > ~/.config/elevenlabs/key && chmod 600 ~/.config/elevenlabs/key
-   ```
-   or export `ELEVENLABS_API_KEY`. Check: `python3 .claude/skills/premiere-audio/scripts/el.py voices`.
-2. **Premiere Pro MCP** ([hetpatel-11/Adobe_Premiere_Pro_MCP](https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP), Node 20+, Premiere 2020+):
-   ```bash
-   npm install -g adobe-premiere-pro-mcp
-   premiere-pro-mcp --install-cep     # installs the MCP Bridge panel
-   claude mcp add premiere -e PREMIERE_TEMP_DIR=/tmp/premiere-mcp-bridge -- premiere-pro-mcp
-   premiere-pro-mcp --doctor
-   ```
-   Restart Premiere → Window > Extensions > **MCP Bridge (CEP)** → set its Temp Directory to the same
-   `PREMIERE_TEMP_DIR` → start the bridge.
+Save your ElevenLabs key outside the repo. Never put it in a `.env` file in this repo:
 
-Voice-overs also work without a key through Magnific's Voiceover node (see `script2vdo`, stage 5).
+```bash
+mkdir -p ~/.config/elevenlabs
+read -s "k?key: " && echo "$k" > ~/.config/elevenlabs/key && chmod 600 ~/.config/elevenlabs/key
+python3 .claude/skills/premiere-audio/scripts/el.py voices   # lists voices if the key works
+```
+
+Exporting `ELEVENLABS_API_KEY` works too.
+
+Then install the [Premiere Pro MCP](https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP), which needs Node 20+ and Premiere 2020 or later:
+
+```bash
+npm install -g adobe-premiere-pro-mcp
+premiere-pro-mcp --install-cep
+claude mcp add premiere -e PREMIERE_TEMP_DIR=/tmp/premiere-mcp-bridge -- premiere-pro-mcp
+premiere-pro-mcp --doctor
+```
+
+Restart Premiere and open Window > Extensions > MCP Bridge (CEP). Check that its Temp Directory matches `PREMIERE_TEMP_DIR`, then start the bridge. If every Premiere command times out, those two folders don't match.
+
+No ElevenLabs key? Magnific's Voiceover node can do voice-overs instead (see `script2vdo`).
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `asset/` | Your reference images (gitignored) |
-| `.claude/skills/` | The automation skills (image gen, character consistency, storyboard, Magnific image/video, Tripo 3D, Premiere audio) |
-| `output/` | Generated PNGs / video clips |
-| `mcp-screenshots/` | Debug screenshots |
-| `CLAUDE.md` | Project rules Claude follows (prompt template, aspect ratio, Chrome safety) |
+```
+asset/            your reference images (gitignored)
+output/           everything generated: images, clips, audio (gitignored)
+.claude/skills/   the skills
+CLAUDE.md         project rules Claude follows: prompt format, defaults, Chrome safety
+config.env        your Chrome profiles (gitignored; template in config.example.env)
+```
 
-## Troubleshooting
+## When things break
 
-- **CDP not reachable** (`curl` above returns nothing) → rerun `launch_clean_chrome.sh`.
-- **chatgpt.com shows "Log in"** → the one-time sign-in in the CDP Chrome window wasn't completed.
-- **Upload rejected "outside allowed roots"** → the file must live inside this project directory (`/tmp` won't work).
-- **`Target page, context or browser has been closed`** on the first browser call after a break → stale Playwright session; retry the same call once.
+- **`curl` to :9222 prints nothing.** The automation Chrome isn't running. Run `launch_clean_chrome.sh` again.
+- **ChatGPT shows "Log in".** You haven't done the one-time sign-in in the automation Chrome yet.
+- **"outside allowed roots" on upload.** Playwright only uploads files inside the project. Move the file into `asset/`.
+- **"Target page, context or browser has been closed".** This usually happens on the first call after a break. Retry once.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
