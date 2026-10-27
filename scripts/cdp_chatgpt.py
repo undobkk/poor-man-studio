@@ -2,9 +2,9 @@
 Fallback for when the Playwright MCP server is down. Same flow as the
 gpt-image-web-ui skill: own tab, attach refs, prompt, poll, download.
 """
-import json, time, urllib.request, websocket
+import json, os, time, urllib.request, websocket
 
-CDP = "http://127.0.0.1:9222"
+CDP = f"http://127.0.0.1:{os.environ.get('CDP_PORT', '9222')}"
 
 def _http(path, method="GET"):
     r = urllib.request.Request(CDP + path, method=method)
