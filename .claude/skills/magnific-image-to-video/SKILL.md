@@ -22,7 +22,7 @@ Drives the Magnific Spaces canvas (Vue Flow at `magnific.com/app/spaces/<id>`) t
 
 ## Prerequisites
 
-Same Chrome-via-CDP attach as the rest of this project (see project `CLAUDE.md` and `magnific-bulk-upload`). The clean Chrome at `$CDP_USER_DATA_DIR` (from `config.env`) must already be logged into Magnific. Verify by `curl -s http://127.0.0.1:9222/json/version` — if Chrome isn't on CDP, ask the user to run `bash .claude/skills/gpt-image-web-ui/scripts/launch_clean_chrome.sh` first.
+Same Chrome-via-CDP attach as the rest of this project (see project `CLAUDE.md` and `magnific-bulk-upload`). The clean Chrome at `$CDP_USER_DATA_DIR` (from `config.env`) must already be logged into Magnific. Verify by `curl -s http://127.0.0.1:${CDP_PORT:-9222}/json/version` — if Chrome isn't on CDP, ask the user to run `bash .claude/skills/gpt-image-web-ui/scripts/launch_clean_chrome.sh` first.
 
 > **HARD RULE: MAGNIFIC = `$MAGNIFIC_PROFILE` from `config.env`. NEVER the ChatGPT profile
 > or any other.** Before the first Magnific action, open your tab on

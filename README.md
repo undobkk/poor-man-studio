@@ -42,6 +42,8 @@ curl -s http://127.0.0.1:9222/json/version | grep Browser   # should print a ver
 
 This opens a fresh profile in `$CDP_USER_DATA_DIR` (default `~/chrome-cdp-data`) with remote debugging on. Sign into ChatGPT in that window, plus Magnific or Tripo if you'll use them. The login sticks, so you only do this once. The script never closes your other Chrome windows, and it's safe to run again.
 
+Port 9222 already taken, or running a second setup side by side? Set `CDP_PORT` (and a separate `CDP_USER_DATA_DIR`) in `config.env`, and `export CDP_PORT=...` before starting `claude` so the Playwright MCP server attaches to the same port.
+
 > **Don't point this at your everyday Chrome profile, and don't copy it.** I tried it once. Google saw the same session running in two browsers and signed me out of every Google account. Use a fresh profile and log in by hand.
 
 ## Using it
