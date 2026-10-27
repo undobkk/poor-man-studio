@@ -6,8 +6,8 @@ description: Generate SFX, background music (BGM) or voice-over lines with the E
 # premiere-audio
 
 Generate audio with ElevenLabs → fit it to the slot with ffmpeg → place it on the user's own Premiere
-sequence at the timecode and track they named. Both tools are optional extras on top of the video
-pipeline (`magnific-image-to-video`), so check the setup before the first request.
+sequence at the timecode and track they named. ElevenLabs and the Premiere MCP are optional extras after the video
+is cut, so check the setup before the first request.
 
 ## One-time setup (check, ask the user only for what's missing)
 

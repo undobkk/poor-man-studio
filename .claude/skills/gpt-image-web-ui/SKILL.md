@@ -1,6 +1,6 @@
 ---
 name: gpt-image-web-ui
-description: Drive the ChatGPT web UI via Playwright MCP to generate images from local reference images in the project's asset/ folder. For each requested image, upload the asset(s) to the ChatGPT composer, send a block-brief prompt built from the user's ask, wait for the generated image, then save it to output/. Use this skill whenever the user wants images made through the ChatGPT website (not the OpenAI API) — "make a version of asset/hero.png waving", "run every image in asset/props/ as flat vector", "upload this image and ask ChatGPT for a variation" — or references the poor-man-studio project, even if they don't explicitly name this skill.
+description: Drive the ChatGPT web UI via Playwright MCP to generate images from local reference images in the project's asset/ folder. For each requested image, upload the asset(s) to the ChatGPT composer, send a block-brief prompt built from the user's ask, wait for the generated image, then save it to output/. Use this skill whenever the user wants images made through the ChatGPT website (not the OpenAI API) — "make a version of asset/hero.png waving", "run every image in asset/props/ as flat vector", "upload this image and ask ChatGPT for a variation" — or references the poor-man-studio project, even if they don't explicitly name this skill. Images are made in the ChatGPT web UI only; the one fallback is Magnific (magnific-image-to-image), never an API or another service.
 ---
 
 # gpt-image-web-ui
@@ -28,7 +28,6 @@ Use when:
 - A reference image is part of the request (a local file inside the project dir, normally under `asset/`).
 
 Don't use when:
-- Direct OpenAI Images API would do — that's faster and cheaper for bulk.
 - There is no reference image (this pipeline assumes one attachment per request).
 
 ## One-time setup — verify before the first row
@@ -38,7 +37,7 @@ Don't use when:
    user, one question at a time, for: the Chrome data dir to use for automation
    (`CDP_USER_DATA_DIR`, default `~/chrome-cdp-data`), the profile folder logged into ChatGPT
    (`CHATGPT_PROFILE`), an optional fallback ChatGPT profile, and — only if they'll use those
-   skills — the Magnific profile. Write the answers into `config.env`, then
+   skills — the Magnific and Tripo profiles. Write the answers into `config.env`, then
    `source config.env` before every step below. Never hardcode a profile or email in a skill,
    script or reply; read it from `config.env`.
 1. **Playwright MCP** attaches to Chrome via CDP at `localhost:9222`.
@@ -543,6 +542,18 @@ The three blocks that actually occur, and what each one means:
 | "…may violate our guardrails concerning similarity to third-party content" | Content refusal — the *staging* resembles known IP | Rephrase and retry **in the same chat**. See the ladder below. |
 | A "Too many requests" modal blocking clicks | Throttle on conversation history, **not** a quota | Dismiss it and carry on. Not a stop condition. |
 | `generating` false and `generatedCount` 0 | Silent error | Read the assistant message in the page; it names the cause |
+
+### ChatGPT web UI only — Magnific is the one fallback
+
+Generate in the ChatGPT web UI. Don't switch to the OpenAI API, another site or a local model.
+Switch to Magnific only when ChatGPT can't produce the image:
+- every ChatGPT profile (`$CHATGPT_PROFILE`, then `$CHATGPT_FALLBACK_PROFILE`) is logged out or
+  rate-limited, or
+- the rephrase ladder below has failed on that image.
+
+Then hand the same prompt and references to **magnific-image-to-image** with the `GPT 2` model
+(GPT Image 2), on `$MAGNIFIC_PROFILE`. Magnific spends credits, so in the report name which images
+came from Magnific and why.
 
 ### Guardrail refusals — the rephrase ladder
 
