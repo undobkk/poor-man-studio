@@ -93,7 +93,7 @@ rate-limited. Map any profile to its account via `$CDP_USER_DATA_DIR/Local State
 Verify:
 
 ```bash
-curl -s http://127.0.0.1:9222/json/version | grep Browser
+curl -s http://127.0.0.1:${CDP_PORT:-9222}/json/version | grep Browser
 ```
 
 Then `browser_navigate` to `https://chatgpt.com/` and snapshot — the user's name should appear in the sidebar. If "Log in" still shows, the one-time sign-in isn't done yet.
@@ -614,7 +614,7 @@ Every send must end with its file on disk before you move on.
 
 ## Errors and recovery
 
-- **Playwright MCP calls hang (>120 s, even `browser_tabs list`) but Chrome is fine** (`curl -s :9222/json/list` answers). Seen 2026-10-02. `TaskStop` the hung MCP tasks, then drive **your own** tab over raw CDP with node's built-in WebSocket. Find your targetId in `/json/list` and connect to its `webSocketDebuggerUrl`. `Runtime.evaluate {awaitPromise:true, returnByValue:true}` runs the step-7 poller (write the base64 out yourself). To type, focus `[contenteditable="true"]`, then `Input.insertText {text}`, then click `main button[aria-label="Send"]` in an evaluate. `Input.insertText` commits in ProseMirror; `execCommand('insertText')` doesn't. Check the composer's text length before you click Send.
+- **Playwright MCP calls hang (>120 s, even `browser_tabs list`) but Chrome is fine** (`curl -s :${CDP_PORT:-9222}/json/list` answers). Seen 2026-10-02. `TaskStop` the hung MCP tasks, then drive **your own** tab over raw CDP with node's built-in WebSocket. Find your targetId in `/json/list` and connect to its `webSocketDebuggerUrl`. `Runtime.evaluate {awaitPromise:true, returnByValue:true}` runs the step-7 poller (write the base64 out yourself). To type, focus `[contenteditable="true"]`, then `Input.insertText {text}`, then click `main button[aria-label="Send"]` in an evaluate. `Input.insertText` commits in ProseMirror; `execCommand('insertText')` doesn't. Check the composer's text length before you click Send.
 - **Your tab vanished mid-run** (the user closed it, or the browser did). MCP silently falls back to one of the user's tabs, and the next `browser_navigate` drives *their* page; on 2026-10-02 that was an Outlook OAuth redirect. Re-adopt with references/background-tab.md step 1. **Tab indexes shift while the user works** (selecting "index 7" failed seconds after it was listed), so list again right before `select`. Make every evaluate check `location.pathname` / `location.hash` for your own chat id or `#tag` and bail out if it doesn't match.
 - **Composer shows "Log in" buttons.** The clean Chrome profile hasn't been signed into ChatGPT, or the session expired. Re-run `launch_clean_chrome.sh` and complete the manual sign-in. NEVER clone the user's main Chrome profile.
 - **Composer holds someone else's text** (another agent on the same profile left an unsent draft). On
@@ -647,7 +647,7 @@ Every send must end with its file on disk before you move on.
 - Generated images (output): `<project>/output/<project-name>/<name>.png`.
 - Intermediate JSON from `browser_evaluate filename:` lands in the **project root**, NOT `.playwright-mcp/`.
 - Chrome user-data-dir: `$CDP_USER_DATA_DIR` from `config.env` (fresh empty profile, never a clone).
-- CDP endpoint: `http://127.0.0.1:9222`.
+- CDP endpoint: `http://127.0.0.1:${CDP_PORT:-9222}` (`CDP_PORT` from `config.env`, default 9222).
 - MCP debug screenshots: `<project>/mcp-screenshots/<topic>-<state>.png`.
 
 Defer to the project's CLAUDE.md for project-specific overrides (output dir, default aspect ratio, same-chat vs new-chat policy).

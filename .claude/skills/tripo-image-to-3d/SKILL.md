@@ -30,8 +30,8 @@ exists because a slower alternative already failed — don't reinvent.
 bash .claude/skills/tripo-image-to-3d/scripts/launch_undo_chrome.sh
 ```
 
-Skips if CDP :9222 is already on `$TRIPO_PROFILE`; otherwise quits Chrome and relaunches.
-This restarts the user's browser — that's expected and pre-approved for this flow.
+Skips if a Tripo tab is already open on CDP `:${CDP_PORT:-9222}`. Otherwise it opens a
+`$TRIPO_PROFILE` window in the running CDP Chrome (or launches one). It never quits Chrome.
 
 ### 2. Go straight to the workspace
 

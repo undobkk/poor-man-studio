@@ -18,7 +18,7 @@ dependency-free CDP client for exactly this — it talks to a browser already
 listening on `:9222` and never opens a tab or steals focus.
 
 ```bash
-curl -s http://127.0.0.1:9222/json/list   # is a CDP Chrome already up?
+curl -s http://127.0.0.1:${CDP_PORT:-9222}/json/list   # is a CDP Chrome already up?
 python3 scripts/cdp.py <url-substring> "document.title"
 ```
 

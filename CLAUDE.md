@@ -88,7 +88,7 @@ rate-limited, and **`$MAGNIFIC_PROFILE`** is the one Magnific is logged in on
    chatgpt.com, check `#prompt-textarea` exists → you're in, go.
 2. **Don't relaunch to switch profiles.** A live CDP Chrome may belong to
    another agent's run. If the session on it is logged out or rate-limited, try
-   `CHROME_PROFILE="$CHATGPT_FALLBACK_PROFILE"` only when :9222 is dead; otherwise ask the user.
+   `CHROME_PROFILE="$CHATGPT_FALLBACK_PROFILE"` only when :${CDP_PORT:-9222} is dead; otherwise ask the user.
    Map profile → account via `$CDP_USER_DATA_DIR/Local State`
    (`profile.info_cache`); confirm the live account with
    `await (await fetch('/api/auth/session',{credentials:'include'})).json()`.

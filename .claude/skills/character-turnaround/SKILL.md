@@ -229,7 +229,7 @@ model than "frame 3" and avoids it trying to lay out a numbered sheet.
 ### 0. Session + reference + Step-0 decision
 
 Confirm the logged-in ChatGPT session (project CLAUDE.md "Browser launch — the
-working path"; quick check: `curl -s http://127.0.0.1:9222/json/version`, then
+working path"; quick check: `curl -s http://127.0.0.1:${CDP_PORT:-9222}/json/version`, then
 navigate to chatgpt.com and confirm `#prompt-textarea` exists). Work in one fresh
 chat for all 8 frames, but **re-attach the reference images with every single frame
 prompt** (gpt-image-web-ui step 4) — see "Why the character drifts". Make the
