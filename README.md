@@ -89,6 +89,7 @@ premiere-pro-mcp --doctor
 
 Restart Premiere and open Window > Extensions > MCP Bridge (CEP). Check that its Temp Directory matches `PREMIERE_TEMP_DIR`, then start the bridge. If every Premiere command times out, those two folders don't match.
 
+No ElevenLabs key, or ElevenLabs is down? `premiere-audio` falls back to Magnific's audio nodes (e.g. Voiceover). ElevenLabs stays the default.
 
 ## Layout
 

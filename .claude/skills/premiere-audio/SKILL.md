@@ -17,9 +17,13 @@ is cut, so check the setup before the first request.
    ! mkdir -p ~/.config/elevenlabs && read -s "k?key: " && echo "$k" > ~/.config/elevenlabs/key && chmod 600 ~/.config/elevenlabs/key
    ```
    (`$ELEVENLABS_API_KEY` also works.) Never put the key in the repo or a project `.env`.
+   **Fallback: Magnific.** ElevenLabs is the default. Use Magnific's audio nodes (e.g. Voiceover) on
+   `$MAGNIFIC_PROFILE` only when the user has no ElevenLabs key or ElevenLabs fails (quota, outage).
+   Download the result to `output/<project>/audio/`, then continue from step 3 (fit) as usual, and
+   say in the report that the take came from Magnific.
 2. **Premiere Pro MCP** (https://github.com/hetpatel-11/Adobe_Premiere_Pro_MCP): the Premiere tools
    (`import_media`, `add_to_timeline`, …) must be loaded. If they aren't, point the user to the README
-   section "Premiere Pro (optional)". Then run `verify_premiere_connection` (read-only).
+   section "Sound in Premiere (optional)". Then run `verify_premiere_connection` (read-only).
 3. **Bridge temp dir must match on both sides.** The MCP server writes commands to its
    `PREMIERE_TEMP_DIR` (default `/tmp/premiere-mcp-bridge`); the MCP Bridge panel inside Premiere reads
    from its own Temp Directory setting. If every call times out and command files pile up in the server's
